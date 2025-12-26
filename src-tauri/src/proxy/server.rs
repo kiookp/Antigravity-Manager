@@ -111,7 +111,7 @@ impl AxumServer {
             .with_state(state);
         
         // 绑定地址
-        let addr = format!("127.0.0.1:{}", port);
+        let addr = format!("0.0.0.0:{}", port);
         let listener = tokio::net::TcpListener::bind(&addr)
             .await
             .map_err(|e| format!("端口 {} 绑定失败: {}", port, e))?;
