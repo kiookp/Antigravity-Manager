@@ -5,9 +5,11 @@ use std::collections::HashMap;
 pub struct ProxyConfig {
     pub enabled: bool,
 
-    /// 监听地址（0.0.0.0 表示所有网卡）
-    #[serde(default = "default_host")]
-    pub host: String,
+    /// 是否允许局域网访问
+    /// - false: 仅本机访问 127.0.0.1（默认，隐私优先）
+    /// - true: 允许局域网访问 0.0.0.0
+    #[serde(default)]
+    pub allow_lan_access: bool,
 
     pub port: u16,
     pub api_key: String,
@@ -39,7 +41,7 @@ impl Default for ProxyConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            host: default_host(),
+            allow_lan_access: false, // 默认仅本机访问，隐私优先
             port: 8045,
             api_key: format!("sk-{}", uuid::Uuid::new_v4().simple()),
             auto_start: false,
@@ -52,8 +54,17 @@ impl Default for ProxyConfig {
     }
 }
 
-fn default_host() -> String {
-    "0.0.0.0".to_string()
+impl ProxyConfig {
+    /// 获取实际的监听地址
+    /// - allow_lan_access = false: 返回 "127.0.0.1"（默认，隐私优先）
+    /// - allow_lan_access = true: 返回 "0.0.0.0"（允许局域网访问）
+    pub fn get_bind_address(&self) -> &str {
+        if self.allow_lan_access {
+            "0.0.0.0"
+        } else {
+            "127.0.0.1"
+        }
+    }
 }
 
 fn default_request_timeout() -> u64 {
